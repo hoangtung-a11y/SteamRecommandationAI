@@ -58,6 +58,21 @@ def admin_data_validate() -> Any:
     return jsonify(dm.validate_data_quality())
 
 
+@admin_bp.get("/api/admin/data/summary")
+def admin_data_summary() -> Any:
+    dm = current_app.extensions["data_manager"]
+    eda = dm.get_eda_summary()
+    games = {k: v for k, v in eda.get("games_and_metadata", {}).items() if k != "top_30_tags"}
+    return jsonify(
+        {
+            "users": eda.get("users", {}),
+            "reviews": eda.get("recommendations", {}),
+            "games": games,
+            "source": "data/processed/eda_summary.json",
+        }
+    )
+
+
 @admin_bp.post("/api/admin/data/games")
 def admin_add_game() -> Any:
     dm = current_app.extensions["data_manager"]

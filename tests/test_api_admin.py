@@ -22,6 +22,10 @@ def test_admin_page_and_readonly_endpoints():
     assert val_res.status_code == 200
     assert val_res.get_json()["raw_files_intact"] is True
 
+    summary = client.get("/api/admin/data/summary")
+    assert summary.status_code == 200
+    assert "users_count" in summary.get_json()["users"]
+
     models_res = client.get("/api/admin/models")
     assert models_res.status_code == 200
     assert len(models_res.get_json()["versions"]) >= 1
