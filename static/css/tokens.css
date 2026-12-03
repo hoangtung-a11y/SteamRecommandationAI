@@ -1,79 +1,67 @@
 :root {
-  /* Surface & Canvas */
-  --bg-canvas: #0b0f14;
-  --bg-panel: #121821;
-  --bg-elevated: #18202c;
-  --bg-hover: #1f2937;
-  --bg-input: #0e141c;
+  /* Surfaces */
+  --bg: #0e1217;
+  --surface-1: #141920;
+  --surface-2: #1a2029;
+  --surface-3: #222a35;
 
-  /* Borders */
-  --border-subtle: #1e293b;
-  --border-strong: #334155;
+  /* Lines */
+  --line: rgba(236, 232, 225, 0.08);
+  --line-strong: rgba(236, 232, 225, 0.14);
 
   /* Text */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-inverse: #061018;
+  --text-1: #ece8e1;
+  --text-2: #a7adb6;
+  --text-3: #6e7681;
 
-  /* Brand & Semantic Accents */
-  --accent-primary: #22d3ee;
-  --accent-primary-hover: #38bdf8;
-  --accent-primary-soft: rgba(34, 211, 238, 0.14);
-  --accent-positive: #10b981;
-  --accent-positive-soft: rgba(16, 185, 129, 0.14);
-  --accent-warning: #f59e0b;
-  --accent-warning-soft: rgba(245, 158, 11, 0.14);
-  --accent-danger: #f43f5e;
-  --accent-danger-soft: rgba(244, 63, 94, 0.14);
+  /* Accent */
+  --accent: #4c9dff;
+  --accent-hover: #6aaeff;
+  --accent-ink: #06101d;
+  --accent-soft: rgba(76, 157, 255, 0.12);
+  --accent-line: rgba(76, 157, 255, 0.45);
+
+  /* Semantic tones */
+  --tone-pos: #7cc49a;
+  --tone-mix: #c8a96a;
+  --tone-neg: #d27a6a;
+  --danger-soft: rgba(210, 122, 106, 0.12);
 
   /* Typography */
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-display: clamp(32px, 1.6rem + 1.8vw, 48px);
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
 
-  /* Layout & Spacing */
-  --container-max: 1440px;
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
+  /* Layout & Motion */
+  --topbar-h: 60px;
+  --container: 1360px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  overflow-x: clip;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  /* Popover / Dialog shadow only */
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.45);
 }
