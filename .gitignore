@@ -1,0 +1,20 @@
+# Ignore all CSV datasets (including large raw files > 100MB)
+*.csv
+
+# Legacy Keras model
+bo_nao_ai_steam.keras
+
+# Generated processed data, backups, and admin overrides
+data/processed/
+data/backups/
+data/admin_overrides.json
+
+# Trained model bundles
+models/versions/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

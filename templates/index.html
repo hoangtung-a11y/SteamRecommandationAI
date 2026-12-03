@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteamPulse AI — Chatbot Đề Xuất Game Steam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/user.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="4" stroke="currentColor" stroke-width="2" />
+          <path d="M7 12h4M9 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <circle cx="15.5" cy="11" r="1.1" fill="currentColor" />
+          <circle cx="17.5" cy="13" r="1.1" fill="currentColor" />
+        </svg>
+        <span class="brand-name">SteamPulse AI</span>
+      </a>
+
+      <div class="topbar-actions">
+        <span id="model-status-pill" class="status-pill" aria-live="polite">Đang kết nối mô hình...</span>
+        <button id="toggle-filters-btn" class="btn-secondary mobile-only" type="button" aria-expanded="false">Bộ lọc</button>
+        <a class="btn-secondary" href="/admin">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside id="filter-rail" class="filter-rail" aria-label="Bộ lọc tìm kiếm game">
+      <section class="rail-section">
+        <div class="rail-header">
+          <h2 class="rail-title">Thể loại Steam</h2>
+          <button id="clear-genres-btn" class="btn-link" type="button">Bỏ chọn</button>
+        </div>
+        <input id="genre-search" class="input-field" type="search" placeholder="Tìm thể loại (RPG, Indie...)" aria-label="Tìm thể loại" />
+        <div id="genre-chips" class="genre-chips" role="group" aria-label="Danh sách thể loại"></div>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Mức giá tối đa</h2>
+        <select id="price-filter" class="input-field" aria-label="Chọn mức giá tối đa">
+          <option value="">Tất cả mức giá</option>
+          <option value="0">Miễn phí (Free to Play)</option>
+          <option value="10">Dưới $10</option>
+          <option value="25">Dưới $25</option>
+          <option value="50">Dưới $50</option>
+        </select>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Nền tảng</h2>
+        <div class="platform-grid">
+          <label class="check-pill"><input type="checkbox" value="win" class="platform-cb" /><span>Windows</span></label>
+          <label class="check-pill"><input type="checkbox" value="mac" class="platform-cb" /><span>macOS</span></label>
+          <label class="check-pill"><input type="checkbox" value="linux" class="platform-cb" /><span>Linux</span></label>
+          <label class="check-pill"><input type="checkbox" value="steam_deck" class="platform-cb" /><span>Steam Deck</span></label>
+        </div>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Thuật toán xếp hạng</h2>
+        <select id="mode-select" class="input-field" aria-label="Chọn thuật toán xếp hạng">
+          <option value="auto">Tự động (Tối ưu kiểm định)</option>
+          <option value="content">Content-Based (TF-IDF)</option>
+          <option value="hybrid">Hybrid (TF-IDF + Phổ biến)</option>
+          <option value="popularity">Popularity-Based (Đối chứng)</option>
+        </select>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Gợi ý nhanh</h2>
+        <div class="sample-prompts">
+          <button class="prompt-chip" type="button" data-prompt="game nhập vai thế giới mở cốt truyện hay">Nhập vai thế giới mở</button>
+          <button class="prompt-chip" type="button" data-prompt="game kinh dị sinh tồn chơi cùng bạn">Kinh dị sinh tồn Co-op</button>
+          <button class="prompt-chip" type="button" data-prompt="chiến thuật xây dựng căn cứ giá dưới $15">Chiến thuật dưới $15</button>
+          <button class="prompt-chip" type="button" data-prompt="tương tự Stardew Valley thư giãn nhẹ nhàng">Tương tự Stardew Valley</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="chat-panel" aria-label="Khung trò chuyện đề xuất game">
+      <div id="chat-stream" class="chat-stream" aria-live="polite">
+        <article class="welcome-card">
+          <h1>Tìm đúng game Steam bạn muốn chơi</h1>
+          <p>Mô tả thể loại, cảm giác chơi hoặc tên game bạn thích bằng tiếng Việt hoặc tiếng Anh. Hệ thống phân tích từ khóa TF-IDF, đối chiếu dữ liệu đánh giá Steam và giải thích lý do đề xuất rõ ràng.</p>
+          <div class="welcome-actions">
+            <button class="prompt-pill" type="button" data-prompt="game hành động chặt chém nhịp độ nhanh">Hành động chặt chém</button>
+            <button class="prompt-pill" type="button" data-prompt="game giải đố đồ họa pixel nhẹ máy">Giải đố Pixel nhẹ máy</button>
+            <button class="prompt-pill" type="button" data-prompt="miễn phí bắn súng đồng đội">Bắn súng miễn phí</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="composer-wrap">
+        <div id="selected-summary" class="selected-summary" hidden></div>
+        <form id="chat-form" class="composer-form">
+          <textarea
+            id="chat-input"
+            class="composer-input"
+            rows="1"
+            placeholder="Ví dụ: Gợi ý game nhập vai thế giới mở dưới $20 hoặc game giống Hades..."
+            aria-label="Nhập yêu cầu tìm game"
+          ></textarea>
+          <button id="reset-chat-btn" class="btn-secondary" type="button" title="Làm mới hội thoại">Mới</button>
+          <button id="send-btn" class="btn-primary" type="submit">Tìm game</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="game-detail-modal" class="detail-modal" aria-labelledby="modal-game-title">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <h2 id="modal-game-title">Chi tiết trò chơi</h2>
+        <button id="modal-close-btn" class="btn-secondary" type="button">Đóng</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </dialog>
+
+  <script src="/static/js/user.js"></script>
+</body>
+</html>

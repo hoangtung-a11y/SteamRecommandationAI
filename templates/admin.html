@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteamPulse Admin — Quản lý & Đánh giá Hệ thống AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/static/js/admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/admin">SteamPulse Admin</a>
+        <span id="admin-active-badge" class="mono-pill">Đang tải...</span>
+      </div>
+      <a class="btn-secondary" href="/">Mở Chatbot Người dùng</a>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <nav class="admin-nav" aria-label="Điều hướng quản trị">
+      <button type="button" class="nav-tab is-active" data-tab="dashboard">1. Dashboard</button>
+      <button type="button" class="nav-tab" data-tab="data">2. Data Management</button>
+      <button type="button" class="nav-tab" data-tab="training">3. AI Training</button>
+      <button type="button" class="nav-tab" data-tab="testing">4. AI Testing</button>
+      <button type="button" class="nav-tab" data-tab="evaluation">5. Model Evaluation</button>
+    </nav>
+
+    <main class="admin-main">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="panel-head">
+          <h1>Tổng quan Hệ thống</h1>
+          <button id="refresh-dashboard-btn" class="btn-secondary" type="button">Làm mới</button>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Tổng số trò chơi</span>
+            <strong id="kpi-games" class="kpi-val">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Tổng số người dùng</span>
+            <strong id="kpi-users" class="kpi-val">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Tổng số lượt đánh giá</span>
+            <strong id="kpi-reviews" class="kpi-val">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Trạng thái mô hình AI</span>
+            <strong id="kpi-model" class="kpi-val">—</strong>
+          </article>
+        </div>
+
+        <div class="chart-grid">
+          <article class="card-box">
+            <h2>Top 12 thể loại Steam phổ biến</h2>
+            <div class="chart-wrap"><canvas id="chart-genres"></canvas></div>
+          </article>
+          <article class="card-box">
+            <h2>Phân bố đánh giá Steam</h2>
+            <div class="chart-wrap"><canvas id="chart-ratings"></canvas></div>
+          </article>
+        </div>
+
+        <article class="card-box">
+          <h2>Kiểm toán mô hình cũ (bo_nao_ai_steam.keras)</h2>
+          <p id="keras-audit-text" class="muted-text">Đang tải thông tin...</p>
+        </article>
+      </section>
+
+      <!-- TAB 2: DATA MANAGEMENT -->
+      <section id="tab-data" class="tab-panel" hidden>
+        <div class="panel-head">
+          <h1>Quản lý Dữ liệu An toàn</h1>
+          <div class="btn-row">
+            <button id="validate-data-btn" class="btn-secondary" type="button">Kiểm tra chất lượng</button>
+            <button id="open-add-game-btn" class="btn-primary" type="button">+ Thêm game mới</button>
+          </div>
+        </div>
+
+        <div id="data-quality-box" class="card-box" hidden></div>
+
+        <div class="filter-bar">
+          <input id="data-search-input" class="input-field" type="search" placeholder="Tìm theo tên game hoặc app_id..." />
+          <select id="data-source-filter" class="input-field">
+            <option value="">Tất cả nguồn</option>
+            <option value="raw">Dữ liệu gốc (raw)</option>
+            <option value="updated">Đã chỉnh sửa (updated)</option>
+            <option value="custom">Thêm mới (custom)</option>
+          </select>
+          <button id="data-search-btn" class="btn-secondary" type="button">Tìm kiếm</button>
+        </div>
+
+        <div class="table-scroll card-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Tên trò chơi</th>
+                <th>Phát hành</th>
+                <th>Đánh giá</th>
+                <th>% Tích cực</th>
+                <th>Reviews</th>
+                <th>Giá</th>
+                <th>Nguồn</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <button id="prev-page-btn" class="btn-secondary" type="button">Trang trước</button>
+          <span id="page-info" class="mono-pill">Trang 1</span>
+          <button id="next-page-btn" class="btn-secondary" type="button">Trang sau</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI TRAINING -->
+      <section id="tab-training" class="tab-panel" hidden>
+        <div class="panel-head">
+          <h1>Huấn luyện & Quản lý Phiên bản AI</h1>
+          <button id="run-preprocess-btn" class="btn-secondary" type="button">Tiền xử lý dữ liệu</button>
+        </div>
+
+        <article class="card-box">
+          <h2>Huấn luyện lại mô hình TF-IDF & Tự động kiểm định</h2>
+          <form id="train-form" class="train-grid">
+            <label class="field-group">
+              <span>Max Features</span>
+              <input id="train-max-features" class="input-field" type="number" value="25000" min="1000" max="60000" />
+            </label>
+            <label class="field-group">
+              <span>Min DF</span>
+              <input id="train-min-df" class="input-field" type="number" value="2" min="1" max="20" />
+            </label>
+            <label class="field-group">
+              <span>N-gram Max</span>
+              <select id="train-ngram" class="input-field">
+                <option value="2" selected>1 - 2 (Unigram + Bigram)</option>
+                <option value="1">1 (Unigram)</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Ghi chú phiên bản</span>
+              <input id="train-note" class="input-field" type="text" placeholder="Ví dụ: Cập nhật sau khi thêm game mới" />
+            </label>
+            <div class="train-actions">
+              <label class="check-inline"><input id="train-run-eval" type="checkbox" checked /> Chạy đánh giá kiểm định (Val/Test)</label>
+              <button id="train-submit-btn" class="btn-primary" type="submit">Huấn luyện & Lưu phiên bản</button>
+            </div>
+          </form>
+          <div id="train-status-box" class="status-banner" hidden></div>
+        </article>
+
+        <article class="card-box table-scroll">
+          <h2>Lịch sử phiên bản mô hình</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Phiên bản</th>
+                <th>Thời gian</th>
+                <th>Số game</th>
+                <th>Chế độ tối ưu</th>
+                <th>Alpha</th>
+                <th>Test NDCG@10</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="models-table-body"></tbody>
+          </table>
+        </article>
+      </section>
+
+      <!-- TAB 4: AI TESTING -->
+      <section id="tab-testing" class="tab-panel" hidden>
+        <div class="panel-head">
+          <h1>Kiểm thử Truy vấn AI Trực tiếp</h1>
+        </div>
+
+        <article class="card-box">
+          <form id="test-form" class="train-grid">
+            <label class="field-group">
+              <span>Truy vấn thử nghiệm</span>
+              <input id="test-query" class="input-field" type="text" value="game nhập vai thế giới mở" />
+            </label>
+            <label class="field-group">
+              <span>Thể loại (phân cách dấu phẩy)</span>
+              <input id="test-genres" class="input-field" type="text" placeholder="RPG, Open World" />
+            </label>
+            <label class="field-group">
+              <span>Thuật toán</span>
+              <select id="test-mode" class="input-field">
+                <option value="auto">Tự động</option>
+                <option value="content">Content-Based</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="popularity">Popularity</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Top K</span>
+              <input id="test-topk" class="input-field" type="number" value="8" min="1" max="20" />
+            </label>
+            <div class="train-actions">
+              <button id="test-submit-btn" class="btn-primary" type="submit">Chạy kiểm thử</button>
+            </div>
+          </form>
+          <div id="test-meta-box" class="muted-text" style="margin-top:10px;"></div>
+        </article>
+
+        <article class="card-box table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Tên game</th>
+                <th>Cosine Sim</th>
+                <th>Popularity</th>
+                <th>Final Score</th>
+                <th>Tags khớp</th>
+                <th>Giải thích</th>
+              </tr>
+            </thead>
+            <tbody id="test-table-body"></tbody>
+          </table>
+        </article>
+      </section>
+
+      <!-- TAB 5: MODEL EVALUATION -->
+      <section id="tab-evaluation" class="tab-panel" hidden>
+        <div class="panel-head">
+          <h1>Đánh giá Mô hình Thực nghiệm (Real Holdout Metrics)</h1>
+          <button id="rerun-eval-btn" class="btn-primary" type="button">Chạy lại đánh giá</button>
+        </div>
+
+        <div id="eval-protocol-box" class="card-box"></div>
+
+        <article class="card-box table-scroll">
+          <h2>So sánh Hiệu năng trên Tập Test Độc lập</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th>P@5</th>
+                <th>R@5</th>
+                <th>NDCG@5</th>
+                <th>P@10</th>
+                <th>R@10</th>
+                <th>NDCG@10</th>
+                <th>P@20</th>
+                <th>R@20</th>
+                <th>NDCG@20</th>
+                <th>Coverage@10</th>
+              </tr>
+            </thead>
+            <tbody id="eval-table-body"></tbody>
+          </table>
+        </article>
+
+        <div class="chart-grid">
+          <article class="card-box">
+            <h2>So sánh các mô hình tại K=10</h2>
+            <div class="chart-wrap"><canvas id="chart-eval-compare"></canvas></div>
+          </article>
+          <article class="card-box">
+            <h2>Đường cong tinh chỉnh Alpha (Validation)</h2>
+            <div class="chart-wrap"><canvas id="chart-eval-alpha"></canvas></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT GAME -->
+  <dialog id="game-form-modal" class="admin-modal" aria-labelledby="game-modal-title">
+    <form id="game-modal-form" class="modal-surface" method="dialog">
+      <div class="panel-head">
+        <h2 id="game-modal-title">Thêm / Sửa Trò chơi</h2>
+        <button id="game-modal-close" class="btn-secondary" type="button">Đóng</button>
+      </div>
+      <p class="muted-text">Mọi thay đổi được lưu an toàn vào <code>data/admin_overrides.json</code> kèm sao lưu tự động, không ghi đè dữ liệu gốc.</p>
+      <input type="hidden" id="gm-mode" value="add" />
+      <input type="hidden" id="gm-appid" value="" />
+      <div class="train-grid">
+        <label class="field-group"><span>Tên game *</span><input id="gm-title" class="input-field" required /></label>
+        <label class="field-group"><span>Giá ($ USD)</span><input id="gm-price" class="input-field" type="number" step="0.01" min="0" value="9.99" /></label>
+        <label class="field-group"><span>% Tích cực (0-100)</span><input id="gm-ratio" class="input-field" type="number" min="0" max="100" value="85" /></label>
+        <label class="field-group"><span>Nhãn đánh giá</span><input id="gm-rating" class="input-field" value="Positive" /></label>
+      </div>
+      <label class="field-group"><span>Thể loại / Tags (phân cách dấu phẩy)</span><input id="gm-tags" class="input-field" placeholder="Action, RPG, Indie" /></label>
+      <label class="field-group"><span>Mô tả ngắn</span><textarea id="gm-desc" class="input-field" rows="3"></textarea></label>
+      <div class="btn-row">
+        <button class="btn-primary" type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
