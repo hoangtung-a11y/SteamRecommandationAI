@@ -17,7 +17,6 @@ def test_raw_files_present_and_untouched():
         config.GAMES_METADATA_PATH,
         config.RECOMMENDATIONS_CSV_PATH,
         config.USERS_CSV_PATH,
-        config.LEGACY_KERAS_PATH,
     ]:
         assert path.exists(), f"Missing raw file: {path}"
 

@@ -15,55 +15,6 @@ import pandas as pd
 import config
 
 
-def inspect_legacy_keras(keras_path: Path) -> dict[str, Any]:
-    """Inspect .keras zip archive without loading weights into TensorFlow."""
-    info: dict[str, Any] = {
-        "exists": keras_path.exists(),
-        "size_bytes": keras_path.stat().st_size if keras_path.exists() else 0,
-        "is_zipfile": False,
-        "used_in_production": False,
-        "reason": "",
-    }
-    if not keras_path.exists():
-        info["reason"] = "File not found."
-        return info
-
-    info["is_zipfile"] = zipfile.is_zipfile(keras_path)
-    if not info["is_zipfile"]:
-        info["reason"] = "Not a valid Keras v3 zip archive."
-        return info
-
-    with zipfile.ZipFile(keras_path, "r") as zf:
-        info["archive_contents"] = zf.namelist()
-        if "metadata.json" in zf.namelist():
-            info["metadata"] = json.loads(zf.read("metadata.json").decode("utf-8", errors="replace"))
-        if "config.json" in zf.namelist():
-            cfg = json.loads(zf.read("config.json").decode("utf-8", errors="replace"))
-            info["class_name"] = cfg.get("class_name")
-            layers = cfg.get("config", {}).get("layers", [])
-            layer_summary = []
-            for layer in layers:
-                l_cfg = layer.get("config", {})
-                layer_summary.append(
-                    {
-                        "class_name": layer.get("class_name"),
-                        "name": l_cfg.get("name"),
-                        "input_dim": l_cfg.get("input_dim"),
-                        "output_dim": l_cfg.get("output_dim"),
-                        "units": l_cfg.get("units"),
-                        "activation": l_cfg.get("activation"),
-                    }
-                )
-            info["layers"] = layer_summary
-
-    info["reason"] = (
-        "Legacy NCF model (User_Embedding=195,413, Game_Embedding=211). "
-        "Covers only 211 encoded game indices out of 50,872 games and lacks saved ID encoders/mappings. "
-        "Preserved untouched for auditability and excluded from inference per Rule 8."
-    )
-    return info
-
-
 def analyze_games_and_metadata() -> tuple[dict[str, Any], set[int]]:
     """Analyze games.csv and games_metadata.json (strictly read-only)."""
     games = pd.read_csv(config.GAMES_CSV_PATH)
@@ -313,7 +264,6 @@ def run_eda() -> dict[str, Any]:
     config.DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     config.BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
 
-    keras_info = inspect_legacy_keras(config.LEGACY_KERAS_PATH)
     games_summary, valid_app_ids = analyze_games_and_metadata()
     users_summary, sampled_user_ids = analyze_users_and_sample()
     rec_summary, rec_df, eval_dataset = process_recommendations_single_pass(
@@ -329,7 +279,6 @@ def run_eda() -> dict[str, Any]:
         "games_and_metadata": games_summary,
         "users": users_summary,
         "recommendations": rec_summary,
-        "legacy_keras": keras_info,
     }
     with open(config.EDA_SUMMARY_PATH, "w", encoding="utf-8") as f:
         json.dump(eda_summary, f, ensure_ascii=False, indent=2)

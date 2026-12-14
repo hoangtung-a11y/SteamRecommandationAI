@@ -9,7 +9,6 @@ GAMES_CSV_PATH = BASE_DIR / "games.csv"
 GAMES_METADATA_PATH = BASE_DIR / "games_metadata.json"
 RECOMMENDATIONS_CSV_PATH = BASE_DIR / "recommendations.csv"
 USERS_CSV_PATH = BASE_DIR / "users.csv"
-LEGACY_KERAS_PATH = BASE_DIR / "bo_nao_ai_steam.keras"
 
 # Processed data & safe overrides
 DATA_DIR = BASE_DIR / "data"
