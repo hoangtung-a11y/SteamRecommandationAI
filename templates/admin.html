@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SteamPulse AI — Quản trị hệ thống</title>
+  <title>SteamPulse AI — Bảng điều khiển quản trị</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -27,62 +27,50 @@
           <span class="brand-wordmark"><strong>SteamPulse</strong><span>AI</span></span>
         </a>
         <span class="admin-role-tag">Quản trị</span>
-        <span id="admin-active-badge" class="admin-badge mono">Đang tải...</span>
+        <span id="admin-active-badge" class="admin-badge">Đang tải...</span>
       </div>
-      <a class="btn btn-ghost btn-sm" href="/">Về trang người dùng</a>
+      <a class="btn btn-ghost btn-sm" href="/">Về trang tìm game</a>
     </div>
   </header>
 
   <div class="admin-layout">
-    <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
+    <aside class="admin-sidebar" aria-label="Menu quản trị">
       <div class="nav-group">
-        <span class="nav-group-label">Tổng quan</span>
+        <span class="nav-group-label">Hệ thống</span>
         <button type="button" class="nav-tab is-active" data-tab="dashboard">
           <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-dashboard" /></svg>
-          <span>Dashboard</span>
+          <span>Tổng quan</span>
         </button>
-      </div>
-
-      <div class="nav-group">
-        <span class="nav-group-label">Dữ liệu</span>
         <button type="button" class="nav-tab" data-tab="data">
           <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-gamepad" /></svg>
-          <span>Game</span>
+          <span>Quản lý game</span>
         </button>
-        <button type="button" class="nav-tab" data-tab="users">
-          <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-users" /></svg>
-          <span>Người dùng</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="reviews">
-          <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-message" /></svg>
-          <span>Đánh giá</span>
+        <button type="button" class="nav-tab" data-tab="training">
+          <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-cpu" /></svg>
+          <span>Huấn luyện AI</span>
         </button>
       </div>
 
       <div class="nav-group">
-        <span class="nav-group-label">Mô hình</span>
-        <button type="button" class="nav-tab" data-tab="training">
-          <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-cpu" /></svg>
-          <span>Huấn luyện</span>
-        </button>
+        <span class="nav-group-label">Chất lượng</span>
         <button type="button" class="nav-tab" data-tab="testing">
           <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-flask" /></svg>
-          <span>Kiểm thử</span>
+          <span>Kiểm thử hệ thống</span>
         </button>
         <button type="button" class="nav-tab" data-tab="evaluation">
           <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-chart" /></svg>
-          <span>Đánh giá mô hình</span>
+          <span>Đánh giá mô hình AI</span>
         </button>
       </div>
     </aside>
 
     <main class="admin-main">
-      <!-- TAB: DASHBOARD -->
+      <!-- 1. TỔNG QUAN -->
       <section id="tab-dashboard" class="tab-panel">
         <div class="panel-head">
           <div>
             <h1>Tổng quan hệ thống</h1>
-            <p class="panel-desc">Trạng thái dữ liệu Steam và mô hình đề xuất đang phục vụ người dùng.</p>
+            <p class="panel-desc">Tóm tắt quy mô kho dữ liệu Steam và trạng thái mô hình gợi ý đang phục vụ người chơi.</p>
           </div>
           <button id="refresh-dashboard-btn" class="btn btn-secondary btn-sm" type="button">
             <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-rotate" /></svg>
@@ -92,69 +80,59 @@
 
         <div class="stat-grid">
           <article class="stat-card panel">
-            <span class="stat-label">Trò chơi</span>
+            <span class="stat-label">Kho trò chơi</span>
             <strong id="kpi-games" class="stat-val mono">—</strong>
-            <span id="kpi-games-sub" class="stat-sub">—</span>
+            <span class="stat-sub">Tựa game trên hệ thống</span>
           </article>
           <article class="stat-card panel">
-            <span class="stat-label">Người dùng</span>
+            <span class="stat-label">Người chơi Steam</span>
             <strong id="kpi-users" class="stat-val mono">—</strong>
-            <span class="stat-sub">Trong users.csv</span>
+            <span class="stat-sub">Tài khoản trong tập dữ liệu</span>
           </article>
           <article class="stat-card panel">
             <span class="stat-label">Lượt đánh giá</span>
             <strong id="kpi-reviews" class="stat-val mono">—</strong>
-            <span class="stat-sub">Trong recommendations.csv</span>
+            <span class="stat-sub">Nhận xét thực tế từ cộng đồng</span>
           </article>
-          <article class="stat-card stat-card--wide panel">
-            <span class="stat-label">Mô hình đang chạy</span>
+          <article class="stat-card panel">
+            <span class="stat-label">Mô hình AI đang chạy</span>
             <strong id="kpi-model" class="stat-val stat-val--model">—</strong>
-            <div id="kpi-model-meta" class="stat-sub mono">Đang tải thông tin phiên bản...</div>
+            <span id="kpi-model-meta" class="stat-sub">Đang tải...</span>
           </article>
         </div>
 
         <div class="dash-grid">
           <article class="card-box panel">
-            <h2>Top 12 thể loại Steam phổ biến</h2>
+            <h2>12 thể loại nhiều game nhất</h2>
             <div class="chart-wrap"><canvas id="chart-genres"></canvas></div>
           </article>
           <article class="card-box panel">
-            <h2>Phân bố đánh giá Steam</h2>
+            <h2>Tỷ lệ đánh giá của người chơi</h2>
             <div id="rating-dist-list" class="rating-dist-list"></div>
           </article>
         </div>
-
-        <article class="card-box panel">
-          <h2>Kiểm toán mô hình cũ (bo_nao_ai_steam.keras)</h2>
-          <p id="keras-audit-text" class="muted-text">Đang tải thông tin...</p>
-        </article>
       </section>
 
-      <!-- TAB: DATA (GAMES) -->
+      <!-- 2. QUẢN LÝ GAME -->
       <section id="tab-data" class="tab-panel" hidden>
         <div class="panel-head">
           <div>
-            <h1>Dữ liệu game</h1>
-            <p class="panel-desc">Tra cứu danh mục, kiểm tra chất lượng và thêm/chỉnh sửa an toàn qua admin_overrides.json.</p>
+            <h1>Quản lý danh mục game</h1>
+            <p class="panel-desc">Tìm kiếm, thêm game mới hoặc cập nhật thông tin (dữ liệu gốc luôn được bảo vệ an toàn).</p>
           </div>
-          <div class="btn-row">
-            <button id="validate-data-btn" class="btn btn-secondary btn-sm" type="button">Kiểm tra chất lượng</button>
-            <button id="open-add-game-btn" class="btn btn-primary btn-sm" type="button">
-              <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-plus" /></svg>
-              <span>Thêm game</span>
-            </button>
-          </div>
+          <button id="open-add-game-btn" class="btn btn-primary btn-sm" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/static/img/icons.svg#i-plus" /></svg>
+            <span>Thêm game mới</span>
+          </button>
         </div>
 
-        <div id="data-quality-box" class="card-box panel" hidden></div>
-
         <div class="filter-bar">
-          <input id="data-search-input" class="input" type="search" placeholder="Tìm theo tên game hoặc app_id" aria-label="Tìm theo tên game hoặc app_id" />
-          <select id="data-source-filter" class="input" aria-label="Lọc theo nguồn dữ liệu">
-            <option value="">Tất cả nguồn</option>
-            <option value="raw">Dữ liệu gốc (raw)</option>
-            <option value="updated">Đã chỉnh sửa (updated)</option>
-            <option value="custom">Thêm mới (custom)</option>
+          <input id="data-search-input" class="input" type="search" placeholder="Nhập tên game hoặc mã App ID..." aria-label="Tìm theo tên game hoặc mã App ID" />
+          <select id="data-source-filter" class="input" aria-label="Lọc theo phân loại">
+            <option value="">Tất cả game</option>
+            <option value="raw">Dữ liệu gốc</option>
+            <option value="updated">Đã chỉnh sửa</option>
+            <option value="custom">Game mới thêm</option>
           </select>
           <button id="data-search-btn" class="btn btn-secondary" type="button">Tìm kiếm</button>
         </div>
@@ -163,16 +141,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th class="col-num">App ID</th>
-                <th>Trò chơi</th>
-                <th>Phát hành</th>
-                <th>Đánh giá</th>
-                <th class="col-num">% Tích cực</th>
-                <th class="col-num">Reviews</th>
-                <th class="col-num">Review (dataset)</th>
-                <th class="col-num">Giá</th>
-                <th>Nguồn</th>
-                <th>Thao tác</th>
+                <th scope="col">Trò chơi</th>
+                <th scope="col">Phát hành</th>
+                <th scope="col">Đánh giá trên Steam</th>
+                <th scope="col" class="col-num">Giá bán</th>
+                <th scope="col">Phân loại</th>
+                <th scope="col" class="col-action">Thao tác</th>
               </tr>
             </thead>
             <tbody id="data-table-body"></tbody>
@@ -181,219 +155,326 @@
 
         <div class="pagination-bar">
           <button id="prev-page-btn" class="btn btn-secondary btn-sm" type="button">Trang trước</button>
-          <span id="page-info" class="mono muted-text">Trang 1</span>
+          <span id="page-info" class="muted-text">Trang 1</span>
           <button id="next-page-btn" class="btn btn-secondary btn-sm" type="button">Trang sau</button>
         </div>
       </section>
 
-      <!-- TAB: USERS (READ-ONLY) -->
-      <section id="tab-users" class="tab-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <h1>Dữ liệu người dùng</h1>
-            <p class="panel-desc">Tệp users.csv được giữ nguyên, chỉ đọc. Số liệu lấy từ data/processed/eda_summary.json.</p>
-          </div>
-        </div>
-        <div id="users-summary" class="summary-stack"></div>
-      </section>
-
-      <!-- TAB: REVIEWS (READ-ONLY) -->
-      <section id="tab-reviews" class="tab-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <h1>Dữ liệu đánh giá</h1>
-            <p class="panel-desc">Tệp recommendations.csv được giữ nguyên, chỉ đọc. Số liệu tổng hợp từ data/processed/eda_summary.json.</p>
-          </div>
-        </div>
-        <div id="reviews-summary" class="summary-stack"></div>
-      </section>
-
-      <!-- TAB: AI TRAINING -->
+      <!-- 3. HUẤN LUYỆN AI -->
       <section id="tab-training" class="tab-panel" hidden>
         <div class="panel-head">
           <div>
-            <h1>Huấn luyện mô hình</h1>
-            <p class="panel-desc">Tiền xử lý danh mục, huấn luyện TF-IDF và quản lý phiên bản đang kích hoạt.</p>
+            <h1>Huấn luyện mô hình AI</h1>
+            <p class="panel-desc">Cập nhật lại bộ gợi ý khi bạn thêm hoặc sửa nhiều trò chơi, hoặc chuyển đổi giữa các phiên bản đã lưu.</p>
           </div>
-          <button id="run-preprocess-btn" class="btn btn-secondary btn-sm" type="button">Tiền xử lý dữ liệu</button>
         </div>
 
         <article class="card-box panel">
-          <h2>Huấn luyện lại mô hình TF-IDF và tự động kiểm định</h2>
-          <form id="train-form" class="train-grid">
-            <label class="field-group">
-              <span>Max Features</span>
-              <input id="train-max-features" class="input" type="number" value="25000" min="1000" max="60000" />
-            </label>
-            <label class="field-group">
-              <span>Min DF</span>
-              <input id="train-min-df" class="input" type="number" value="2" min="1" max="20" />
-            </label>
-            <label class="field-group">
-              <span>N-gram Max</span>
-              <select id="train-ngram" class="input">
-                <option value="2" selected>1 - 2 (Unigram + Bigram)</option>
-                <option value="1">1 (Unigram)</option>
-              </select>
-            </label>
-            <label class="field-group">
-              <span>Ghi chú phiên bản</span>
-              <input id="train-note" class="input" type="text" placeholder="Ví dụ: Cập nhật sau khi thêm game mới" />
-            </label>
-            <div class="train-actions">
-              <label class="check-inline"><input id="train-run-eval" type="checkbox" checked /> Chạy đánh giá kiểm định (Val/Test)</label>
-              <button id="train-submit-btn" class="btn btn-primary" type="submit">Huấn luyện &amp; Lưu phiên bản</button>
+          <h2>Tạo phiên bản mô hình mới</h2>
+          <form id="train-form" class="simple-stack">
+            <div class="simple-train-bar">
+              <input id="train-note" class="input" type="text" placeholder="Ghi chú dễ nhớ (ví dụ: Cập nhật danh sách game tháng 12)" aria-label="Ghi chú phiên bản" />
+              <button id="train-submit-btn" class="btn btn-primary" type="submit">Huấn luyện mô hình mới</button>
             </div>
+
+            <details class="adv-details">
+              <summary>Tùy chỉnh thông số kỹ thuật (không bắt buộc)</summary>
+              <div class="adv-details-body train-grid train-grid--3">
+                <label class="field-group">
+                  <span>Số lượng từ khóa tối đa (TF-IDF)</span>
+                  <input id="train-max-features" class="input" type="number" value="25000" min="1000" max="60000" />
+                </label>
+                <label class="field-group">
+                  <span>Số game xuất hiện tối thiểu (Min DF)</span>
+                  <input id="train-min-df" class="input" type="number" value="2" min="1" max="20" />
+                </label>
+                <label class="field-group">
+                  <span>Độ dài cụm từ (N-gram)</span>
+                  <select id="train-ngram" class="input">
+                    <option value="2" selected>Từ đơn + Cụm 2 từ (Khuyên dùng)</option>
+                    <option value="1">Chỉ từ đơn</option>
+                  </select>
+                </label>
+                <label class="check-inline">
+                  <input id="train-run-eval" type="checkbox" checked />
+                  <span>Tự động chấm điểm mô hình sau khi huấn luyện</span>
+                </label>
+              </div>
+            </details>
           </form>
           <div id="train-status-box" class="status-banner" hidden></div>
         </article>
 
-        <article class="card-box panel table-scroll">
-          <h2>Lịch sử phiên bản mô hình</h2>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Phiên bản</th>
-                <th>Thời gian</th>
-                <th class="col-num">Số game</th>
-                <th>Chế độ tối ưu</th>
-                <th class="col-num">Alpha</th>
-                <th class="col-num">Test NDCG@10</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="models-table-body"></tbody>
-          </table>
+        <article class="card-box panel card-box--flush">
+          <div class="section-box-head">
+            <h2>Các phiên bản mô hình đã lưu</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mã phiên bản</th>
+                  <th scope="col">Ngày tạo</th>
+                  <th scope="col" class="col-num">Số game</th>
+                  <th scope="col">Thuật toán</th>
+                  <th scope="col" class="col-num">Điểm xếp hạng (NDCG@10)</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col" class="col-action">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="models-table-body"></tbody>
+            </table>
+          </div>
         </article>
       </section>
 
-      <!-- TAB: AI TESTING -->
+      <!-- 4. KIỂM THỬ HỆ THỐNG (HỘP ĐEN + HỘP TRẮNG + THỬ NHANH) -->
       <section id="tab-testing" class="tab-panel" hidden>
         <div class="panel-head">
           <div>
-            <h1>Kiểm thử truy vấn</h1>
-            <p class="panel-desc">Kiểm tra trực tiếp điểm tương đồng TF-IDF, độ phổ biến và điểm xếp hạng cuối cùng.</p>
+            <h1>Kiểm thử hệ thống</h1>
+            <p class="panel-desc">Kiểm tra chất lượng phần mềm theo 2 phương pháp: Kiểm thử hộp đen (Giao diện &amp; API) và Kiểm thử hộp trắng (Pytest mã nguồn).</p>
           </div>
         </div>
 
-        <article class="card-box panel">
-          <form id="test-form" class="train-grid">
-            <label class="field-group">
-              <span>Truy vấn thử nghiệm</span>
-              <input id="test-query" class="input" type="text" value="game nhập vai thế giới mở" />
-            </label>
-            <label class="field-group">
-              <span>Thể loại (phân cách dấu phẩy)</span>
-              <input id="test-genres" class="input" type="text" placeholder="RPG, Open World" />
-            </label>
-            <label class="field-group">
-              <span>Thuật toán</span>
-              <select id="test-mode" class="input">
-                <option value="auto">Tự động</option>
-                <option value="content">Content-Based</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="popularity">Popularity</option>
-              </select>
-            </label>
-            <label class="field-group">
-              <span>Top K</span>
-              <input id="test-topk" class="input" type="number" value="8" min="1" max="20" />
-            </label>
-            <div class="train-actions">
-              <button id="test-submit-btn" class="btn btn-primary" type="submit">Chạy kiểm thử</button>
+        <div class="stat-grid stat-grid--3">
+          <article class="stat-card panel">
+            <span class="stat-label">Kiểm thử hộp đen (Giao diện &amp; API)</span>
+            <strong id="bb-kpi-score" class="stat-val mono">—</strong>
+            <span id="bb-kpi-meta" class="stat-sub">Kiểm tra đầu vào &amp; kết quả trả về</span>
+          </article>
+          <article class="stat-card panel">
+            <span class="stat-label">Kiểm thử hộp trắng (Mã nguồn Pytest)</span>
+            <strong id="wb-kpi-score" class="stat-val mono">—</strong>
+            <span id="wb-kpi-meta" class="stat-sub">Kiểm tra hàm xử lý &amp; thuật toán</span>
+          </article>
+          <article class="stat-card panel">
+            <span class="stat-label">Tình trạng chung</span>
+            <strong id="testing-kpi-rate" class="stat-val stat-val--model">—</strong>
+            <span id="testing-kpi-status" class="stat-sub">Đang tổng hợp kết quả...</span>
+          </article>
+        </div>
+
+        <!-- CHỌN 1 TRONG 3 CHẾ ĐỘ XEM (GỌN GÀNG, KHÔNG XẾP CHỒNG) -->
+        <div class="subtab-bar" role="tablist" aria-label="Chọn phần kiểm thử">
+          <button type="button" role="tab" aria-selected="true" class="chip is-selected js-testing-subtab" data-subtab="blackbox">1. Kiểm thử hộp đen (Bảng Test Case)</button>
+          <button type="button" role="tab" aria-selected="false" class="chip js-testing-subtab" data-subtab="whitebox">2. Kiểm thử hộp trắng (Pytest)</button>
+          <button type="button" role="tab" aria-selected="false" class="chip js-testing-subtab" data-subtab="sandbox">3. Tự nhập câu hỏi thử nghiệm</button>
+        </div>
+
+        <!-- PHẦN 1: HỘP ĐEN -->
+        <article id="testing-sec-blackbox" class="card-box panel card-box--flush">
+          <div class="section-toolbar">
+            <div class="section-toolbar-copy">
+              <h2>Bảng Test Case Kiểm thử hộp đen</h2>
+              <p class="muted-text">Giả lập thao tác người dùng gọi giao diện và API mà không can thiệp code bên trong, bao gồm cả dữ liệu hợp lệ và dữ liệu lỗi.</p>
             </div>
-          </form>
-          <div id="test-meta-box" class="test-meta-box muted-text"></div>
+            <div class="toolbar-controls">
+              <button id="bb-copy-md-btn" class="btn btn-secondary btn-sm" type="button">Sao chép bảng</button>
+              <button id="bb-run-btn" class="btn btn-primary btn-sm" type="button">Chạy lại 12 Test Case</button>
+            </div>
+          </div>
+
+          <div id="bb-status-banner" class="status-banner status-banner--inset" role="status" aria-live="polite" hidden></div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mã</th>
+                  <th scope="col">Chức năng kiểm tra</th>
+                  <th scope="col">Đầu vào thử nghiệm</th>
+                  <th scope="col">Kết quả mong đợi</th>
+                  <th scope="col">Kết quả thực tế</th>
+                  <th scope="col">Kết luận</th>
+                </tr>
+              </thead>
+              <tbody id="bb-table-body"></tbody>
+            </table>
+          </div>
         </article>
 
-        <article class="card-box panel table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th class="col-num">Hạng</th>
-                <th>Tên game</th>
-                <th class="col-num">Cosine Sim</th>
-                <th class="col-num">Popularity</th>
-                <th class="col-num">Final Score</th>
-                <th>Tags khớp</th>
-                <th>Giải thích</th>
-              </tr>
-            </thead>
-            <tbody id="test-table-body"></tbody>
-          </table>
+        <!-- PHẦN 2: HỘP TRẮNG -->
+        <article id="testing-sec-whitebox" class="card-box panel card-box--flush" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-copy">
+              <h2>Danh sách bài kiểm thử hộp trắng (Pytest)</h2>
+              <p class="muted-text">Kiểm tra trực tiếp từng hàm xử lý dữ liệu, công thức tính điểm AI và các nhánh điều kiện trong mã nguồn Python.</p>
+            </div>
+            <div class="toolbar-controls">
+              <button id="wb-copy-md-btn" class="btn btn-secondary btn-sm" type="button">Sao chép bảng</button>
+              <button id="wb-run-btn" class="btn btn-primary btn-sm" type="button">Chạy lại Pytest</button>
+            </div>
+          </div>
+
+          <div id="wb-status-banner" class="status-banner status-banner--inset" role="status" aria-live="polite" hidden></div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mã</th>
+                  <th scope="col">Nhóm mã nguồn</th>
+                  <th scope="col">Nội dung kiểm tra bên trong</th>
+                  <th scope="col" class="col-num">Thời gian</th>
+                  <th scope="col">Kết luận</th>
+                </tr>
+              </thead>
+              <tbody id="wb-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- PHẦN 3: THỬ CÂU HỎI NHANH -->
+        <article id="testing-sec-sandbox" class="card-box panel" hidden>
+          <h2>Thử nghiệm nhanh câu hỏi gợi ý</h2>
+          <p class="muted-text sandbox-intro">Nhập thử một yêu cầu tìm game bất kỳ để xem hệ thống hiểu câu hỏi và giải thích kết quả ra sao.</p>
+
+          <div class="preset-row">
+            <span class="preset-label">Chọn nhanh:</span>
+            <button type="button" class="chip js-test-preset" data-query="game nhập vai thế giới mở" data-mode="hybrid">Nhập vai thế giới mở</button>
+            <button type="button" class="chip js-test-preset" data-query="game bắn súng miễn phí" data-mode="hybrid">Bắn súng miễn phí</button>
+            <button type="button" class="chip js-test-preset" data-query="co-op sinh tồn dưới $15" data-mode="hybrid">Sinh tồn co-op dưới $15</button>
+            <button type="button" class="chip js-test-preset" data-query="" data-mode="hybrid">Thử bỏ trống (kiểm tra báo lỗi)</button>
+          </div>
+
+          <form id="test-form" class="sandbox-bar">
+            <input id="test-query" class="input" type="text" value="game nhập vai thế giới mở" placeholder="Nhập mô tả game muốn tìm..." aria-label="Câu hỏi thử nghiệm" />
+            <select id="test-mode" class="input" aria-label="Chọn thuật toán">
+              <option value="hybrid">Hybrid (Kết hợp — Khuyên dùng)</option>
+              <option value="content">Content-Based (Theo nội dung)</option>
+              <option value="popularity">Popularity (Theo độ phổ biến)</option>
+            </select>
+            <button id="test-submit-btn" class="btn btn-primary" type="submit">Thử ngay</button>
+          </form>
+
+          <div id="test-meta-box" class="test-meta-box muted-text"></div>
+
+          <div class="table-scroll sandbox-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-num">Hạng</th>
+                  <th scope="col">Tên game</th>
+                  <th scope="col" class="col-num">Giá bán</th>
+                  <th scope="col" class="col-num">Điểm phù hợp</th>
+                  <th scope="col">Lý do hệ thống gợi ý</th>
+                </tr>
+              </thead>
+              <tbody id="test-table-body"></tbody>
+            </table>
+          </div>
         </article>
       </section>
 
-      <!-- TAB: MODEL EVALUATION -->
+      <!-- 5. ĐÁNH GIÁ MÔ HÌNH AI (OFFLINE TOP-K) -->
       <section id="tab-evaluation" class="tab-panel" hidden>
         <div class="panel-head">
           <div>
-            <h1>Đánh giá mô hình</h1>
-            <p class="panel-desc">Kết quả kiểm định thực nghiệm trên tập người dùng holdout độc lập.</p>
+            <h1>Đánh giá mô hình AI (Offline Top-K)</h1>
+            <p class="panel-desc">So sánh khách quan mô hình đề xuất <strong>Hybrid</strong> với <strong>Content-Based</strong> và <strong>Popularity</strong> trên tập 250 người chơi kiểm thử độc lập.</p>
           </div>
-          <button id="rerun-eval-btn" class="btn btn-primary btn-sm" type="button">Chạy lại đánh giá</button>
+          <div class="btn-row">
+            <button id="eval-copy-md-btn" class="btn btn-secondary btn-sm" type="button">Sao chép bảng kết quả</button>
+            <button id="rerun-eval-btn" class="btn btn-primary btn-sm" type="button">Đánh giá lại</button>
+          </div>
         </div>
 
-        <div id="eval-protocol-box" class="card-box panel"></div>
-
-        <article class="card-box panel table-scroll">
-          <h2>So sánh hiệu năng trên tập Test độc lập</h2>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Mô hình</th>
-                <th class="col-num">P@5</th>
-                <th class="col-num">R@5</th>
-                <th class="col-num">NDCG@5</th>
-                <th class="col-num">P@10</th>
-                <th class="col-num">R@10</th>
-                <th class="col-num">NDCG@10</th>
-                <th class="col-num">P@20</th>
-                <th class="col-num">R@20</th>
-                <th class="col-num">NDCG@20</th>
-                <th class="col-num">Coverage@10</th>
-              </tr>
-            </thead>
-            <tbody id="eval-table-body"></tbody>
-          </table>
+        <!-- HỘP KẾT LUẬN DỄ HIỂU -->
+        <article id="eval-winner-banner" class="card-box panel winner-card">
+          <div class="winner-card-main">
+            <span class="tag is-match">Kết luận thực nghiệm</span>
+            <h2 id="eval-winner-title">Đang tải kết quả đánh giá...</h2>
+            <p id="eval-winner-desc" class="muted-text">Đang đối chiếu các chỉ số Precision@K, Recall@K, NDCG@K và Coverage@10...</p>
+          </div>
         </article>
 
+        <!-- BẢNG SO SÁNH 3 MÔ HÌNH (4 CHỈ SỐ CHUẨN) -->
+        <article class="card-box panel card-box--flush">
+          <div class="section-toolbar">
+            <div class="section-toolbar-copy">
+              <h2>Bảng so sánh 4 chỉ số đánh giá</h2>
+              <p class="muted-text">Giá trị càng cao càng tốt. Dòng tô sáng là mô hình đạt chất lượng xếp hạng tốt nhất.</p>
+            </div>
+            <div class="subtab-bar subtab-bar--compact" role="tablist" aria-label="Chọn số lượng gợi ý Top-K">
+              <button type="button" role="tab" aria-selected="true" class="chip is-selected js-eval-kview" data-k="10">Top 10 (Chuẩn báo cáo)</button>
+              <button type="button" role="tab" aria-selected="false" class="chip js-eval-kview" data-k="5">Top 5</button>
+              <button type="button" role="tab" aria-selected="false" class="chip js-eval-kview" data-k="20">Top 20</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead id="eval-table-head"></thead>
+              <tbody id="eval-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- BIỂU ĐỒ TRỰC QUAN + ĐỘ ĐA DẠNG KHO GAME -->
         <div class="eval-chart-grid">
           <article class="card-box panel">
-            <h2>So sánh các mô hình tại K=10</h2>
+            <h2 id="eval-compare-chart-title">Biểu đồ so sánh độ chính xác (Top 10)</h2>
             <div class="chart-wrap"><canvas id="chart-eval-compare"></canvas></div>
           </article>
+
           <article class="card-box panel">
-            <h2>Đường cong tinh chỉnh Alpha (Validation)</h2>
-            <div class="chart-wrap"><canvas id="chart-eval-alpha"></canvas></div>
+            <h2>Độ đa dạng kho game (Coverage@10) &amp; Giải thích chỉ số</h2>
+            <div id="eval-coverage-bars" class="rating-dist-list"></div>
+            <dl class="metric-def-list">
+              <div class="metric-def-item">
+                <dt>Precision@K (Độ chính xác)</dt>
+                <dd>Gợi ý K game thì trúng được bao nhiêu tỷ lệ game người chơi thực sự thích.</dd>
+              </div>
+              <div class="metric-def-item">
+                <dt>Recall@K (Độ bao phủ sở thích)</dt>
+                <dd>Tìm lại được bao nhiêu phần trăm trong tổng số game yêu thích của người chơi.</dd>
+              </div>
+              <div class="metric-def-item">
+                <dt>NDCG@K (Chất lượng thứ tự)</dt>
+                <dd>Chỉ số quan trọng nhất: game đúng xếp càng gần Top 1 điểm càng cao.</dd>
+              </div>
+              <div class="metric-def-item">
+                <dt>Coverage@10 (Độ đa dạng)</dt>
+                <dd>Tỷ lệ kho game được giới thiệu tới người dùng, tránh chỉ lặp lại vài game nổi tiếng.</dd>
+              </div>
+            </dl>
           </article>
         </div>
+
+        <!-- CHI TIẾT CHỌN HỆ SỐ ALPHA (ẨN GỌN, AI CẦN MỚI MỞ) -->
+        <details id="eval-alpha-details" class="card-box panel adv-details adv-details--card">
+          <summary>Xem thêm: Biểu đồ chọn hệ số kết hợp α = 0.2 trên tập Validation</summary>
+          <div class="adv-details-body">
+            <p id="eval-protocol-note" class="muted-text eval-cov-desc"></p>
+            <div class="chart-wrap"><canvas id="chart-eval-alpha"></canvas></div>
+          </div>
+        </details>
       </section>
     </main>
   </div>
 
-  <!-- MODAL: ADD / EDIT GAME -->
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- MODAL: THÊM / SỬA GAME (GỌN & DỄ DÙNG) -->
   <dialog id="game-form-modal" class="modal" aria-labelledby="game-modal-title">
     <form id="game-modal-form" class="modal-surface" method="dialog">
       <div class="modal-head">
-        <h2 id="game-modal-title">Thêm / Sửa trò chơi</h2>
+        <h2 id="game-modal-title">Thêm trò chơi mới</h2>
         <button id="game-modal-close" class="btn btn-ghost btn-sm" type="button">Đóng</button>
       </div>
-      <p class="muted-text">Mọi thay đổi được lưu an toàn vào <code>data/admin_overrides.json</code> kèm sao lưu tự động, không ghi đè dữ liệu gốc.</p>
       <p id="gm-error" class="form-error" role="alert" hidden></p>
       <input type="hidden" id="gm-mode" value="add" />
       <input type="hidden" id="gm-appid" value="" />
+      <label class="field-group"><span>Tên trò chơi *</span><input id="gm-title" class="input" required placeholder="Ví dụ: Hollow Knight" /></label>
       <div class="train-grid">
-        <label class="field-group"><span>Tên game *</span><input id="gm-title" class="input" required /></label>
-        <label class="field-group"><span>Giá ($ USD)</span><input id="gm-price" class="input" type="number" step="0.01" min="0" value="9.99" /></label>
-        <label class="field-group"><span>% Tích cực (0-100)</span><input id="gm-ratio" class="input" type="number" min="0" max="100" value="85" /></label>
-        <label class="field-group"><span>Nhãn đánh giá</span><input id="gm-rating" class="input" value="Positive" /></label>
+        <label class="field-group"><span>Giá bán ($ USD, nhập 0 nếu miễn phí)</span><input id="gm-price" class="input" type="number" step="0.01" min="0" value="9.99" /></label>
+        <label class="field-group"><span>Tỷ lệ đánh giá tích cực (0 – 100%)</span><input id="gm-ratio" class="input" type="number" min="0" max="100" value="85" /></label>
       </div>
-      <label class="field-group"><span>Thể loại / Tags (phân cách dấu phẩy)</span><input id="gm-tags" class="input" placeholder="Action, RPG, Indie" /></label>
-      <label class="field-group"><span>Mô tả ngắn</span><textarea id="gm-desc" class="input" rows="3"></textarea></label>
+      <label class="field-group"><span>Thể loại (phân cách bằng dấu phẩy)</span><input id="gm-tags" class="input" placeholder="Action, RPG, Indie, Open World" /></label>
+      <label class="field-group"><span>Mô tả ngắn</span><textarea id="gm-desc" class="input" rows="3" placeholder="Giới thiệu ngắn về lối chơi và bối cảnh..."></textarea></label>
       <div class="modal-actions">
-        <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+        <button class="btn btn-primary" type="submit">Lưu thông tin</button>
       </div>
     </form>
   </dialog>

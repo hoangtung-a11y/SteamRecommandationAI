@@ -7,6 +7,13 @@ from typing import Any
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
+from src.backend.testing_suite import (
+    get_blackbox_report,
+    get_whitebox_report,
+    run_blackbox_tests,
+    run_whitebox_tests,
+)
+
 admin_bp = Blueprint("admin_bp", __name__)
 
 
@@ -162,6 +169,13 @@ def admin_test_query() -> Any:
     mode = str(payload.get("mode") or "auto").strip().lower()
     max_price = payload.get("max_price")
     max_price = float(max_price) if max_price not in (None, "") else None
+    platforms = payload.get("platforms") or []
+    if isinstance(platforms, str):
+        platforms = [p.strip().lower() for p in platforms.split(",") if p.strip()]
+    elif isinstance(platforms, list):
+        platforms = [str(p).strip().lower() for p in platforms if str(p).strip()]
+    else:
+        platforms = []
 
     mm = current_app.extensions["model_manager"]
     rec = mm.get_recommender()
@@ -171,6 +185,7 @@ def admin_test_query() -> Any:
         top_k=top_k,
         mode=mode,
         max_price=max_price,
+        platforms=platforms,
     )
     return jsonify(
         {
@@ -179,6 +194,34 @@ def admin_test_query() -> Any:
             **res,
         }
     )
+
+
+@admin_bp.get("/api/admin/testing/whitebox")
+def admin_testing_whitebox_get() -> Any:
+    return jsonify(get_whitebox_report())
+
+
+@admin_bp.post("/api/admin/testing/whitebox/run")
+def admin_testing_whitebox_run() -> Any:
+    payload = request.get_json(silent=True) or {}
+    suite = str(payload.get("suite") or "all").strip()
+    try:
+        return jsonify(run_whitebox_tests(suite=suite))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except RuntimeError as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@admin_bp.get("/api/admin/testing/blackbox")
+def admin_testing_blackbox_get() -> Any:
+    return jsonify(get_blackbox_report())
+
+
+@admin_bp.post("/api/admin/testing/blackbox/run")
+def admin_testing_blackbox_run() -> Any:
+    app_obj = current_app._get_current_object()
+    return jsonify(run_blackbox_tests(app_obj))
 
 
 @admin_bp.get("/api/admin/evaluation")
