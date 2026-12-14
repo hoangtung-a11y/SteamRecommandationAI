@@ -43,7 +43,6 @@ def admin_dashboard() -> Any:
             "active_model": status,
             "top_genres": rec.get_popular_genres(limit=12) if rec else games_meta.get("top_30_tags", [])[:12],
             "rating_distribution": games_meta.get("rating_distribution", {}),
-            "legacy_keras_info": eda.get("legacy_keras", {}),
         }
     )
 
