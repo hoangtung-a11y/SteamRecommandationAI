@@ -57,3 +57,31 @@ def test_admin_add_and_update_isolated(tmp_path, monkeypatch):
 
     r_put = client.put(f"/api/admin/data/games/{new_id}", json={"price_final": 3.5})
     assert r_put.status_code == 200
+
+
+def test_admin_software_testing_endpoints(tmp_path, monkeypatch):
+    from src.backend import testing_suite
+
+    monkeypatch.setattr(testing_suite, "WHITEBOX_CACHE_PATH", tmp_path / "wb.json")
+    monkeypatch.setattr(testing_suite, "BLACKBOX_CACHE_PATH", tmp_path / "bb.json")
+
+    client = app.test_client()
+
+    wb_res = client.get("/api/admin/testing/whitebox")
+    assert wb_res.status_code == 200
+    wb_json = wb_res.get_json()
+    assert wb_json["summary"]["total"] >= 14
+    assert "test_recommender.py" in wb_json["suites"]
+
+    bad_wb = client.post("/api/admin/testing/whitebox/run", json={"suite": "invalid.py"})
+    assert bad_wb.status_code == 400
+
+    bb_get = client.get("/api/admin/testing/blackbox")
+    assert bb_get.status_code == 200
+    assert bb_get.get_json()["summary"]["total"] == 12
+
+    bb_run = client.post("/api/admin/testing/blackbox/run")
+    assert bb_run.status_code == 200
+    bb_run_json = bb_run.get_json()
+    assert bb_run_json["summary"]["passed"] == 12
+    assert bb_run_json["summary"]["failed"] == 0
