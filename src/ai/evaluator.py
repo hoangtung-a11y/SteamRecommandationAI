@@ -15,6 +15,7 @@ from src.ai.recommender import SteamRecommender
 
 
 def precision_at_k(recommended: list[int], relevant: set[int], k: int) -> float:
+    """Tỷ lệ game gợi ý đúng trong Top-K trên tổng số K game được gợi ý."""
     if k <= 0:
         return 0.0
     top_k = recommended[:k]
@@ -23,6 +24,7 @@ def precision_at_k(recommended: list[int], relevant: set[int], k: int) -> float:
 
 
 def recall_at_k(recommended: list[int], relevant: set[int], k: int) -> float:
+    """Tỷ lệ game gợi ý đúng trong Top-K trên tổng số game thực tế user thích (holdout)."""
     if not relevant or k <= 0:
         return 0.0
     top_k = recommended[:k]
@@ -31,12 +33,14 @@ def recall_at_k(recommended: list[int], relevant: set[int], k: int) -> float:
 
 
 def ndcg_at_k(recommended: list[int], relevant: set[int], k: int) -> float:
+    """Đánh giá chất lượng xếp hạng Top-K (game đúng đứng càng cao thì điểm càng lớn)."""
     if not relevant or k <= 0:
         return 0.0
     top_k = recommended[:k]
     dcg = 0.0
     for rank, item in enumerate(top_k):
         if item in relevant:
+            # Trọng số giảm dần theo log2(vị_trí + 2)
             dcg += 1.0 / math.log2(rank + 2.0)
     ideal_hits = min(len(relevant), k)
     idcg = sum(1.0 / math.log2(r + 2.0) for r in range(ideal_hits))
@@ -93,12 +97,14 @@ def run_offline_evaluation(
     val_users = eval_data.get("val_users", [])
     test_users = eval_data.get("test_users", [])
 
-    # Anti-leakage: subtract all holdout positive reviews from rec_stats before computing popularity
+    # Chống rò rỉ dữ liệu: đếm toàn bộ lượt review trong holdout (của cả val + test)
+    # để trừ khỏi rec_stats trước khi tính popularity_score cho mô hình đánh giá
     holdout_counts: collections.Counter[int] = collections.Counter()
     for u in val_users + test_users:
         for aid in u.get("holdout_items", []):
             holdout_counts[int(aid)] += 1
 
+    # Dựng bảng dữ liệu tạm chỉ phục vụ đánh giá (không lưu snapshot, không áp dụng override của admin)
     eval_catalog_df = build_catalog_dataframe(
         exclude_holdout_counts=dict(holdout_counts),
         save_snapshot=False,
@@ -112,19 +118,21 @@ def run_offline_evaluation(
         model_version="eval_temp",
     )
 
+    # Bước 1: Quét lưới alpha trên tập validation (val_users) để tìm trọng số trộn tối ưu
     k_values = config.EVAL_K_VALUES
     validation_curve: list[dict[str, Any]] = []
     for alpha in config.EVAL_ALPHA_GRID:
         m = evaluate_alpha_on_users(eval_rec, val_users, alpha=float(alpha), k_values=k_values)
         validation_curve.append({"alpha": float(alpha), **m})
 
-    # Select best_alpha on validation NDCG@10 (tie-break: higher Recall@10, then higher alpha)
+    # Chọn best_alpha có NDCG@10 cao nhất trên tập validation (nếu bằng nhau thì ưu tiên Recall@10, rồi alpha cao hơn)
     best_row = max(
         validation_curve,
         key=lambda row: (row["ndcg@10"], row["recall@10"], row["alpha"]),
     )
     best_alpha = float(best_row["alpha"])
 
+    # Xác định chế độ mặc định tốt nhất (hybrid nếu vượt qua content thuần túy)
     val_content_row = next(r for r in validation_curve if abs(r["alpha"] - 1.0) < 1e-6)
     if 0.0 < best_alpha < 1.0 and best_row["ndcg@10"] > val_content_row["ndcg@10"]:
         recommended_default_mode = "hybrid"
@@ -135,7 +143,7 @@ def run_offline_evaluation(
         recommended_default_mode = "content"
         best_alpha = 1.0
 
-    # Evaluate on held-out test_users
+    # Bước 2: Đánh giá khách quan trên tập test độc lập (test_users) cho cả 3 chế độ đối chứng
     test_popularity = evaluate_alpha_on_users(eval_rec, test_users, alpha=0.0, k_values=k_values)
     test_content = evaluate_alpha_on_users(eval_rec, test_users, alpha=1.0, k_values=k_values)
     test_hybrid = evaluate_alpha_on_users(eval_rec, test_users, alpha=best_alpha, k_values=k_values)

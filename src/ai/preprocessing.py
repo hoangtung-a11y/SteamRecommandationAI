@@ -41,10 +41,11 @@ def _normalize_tag_token(tag: str) -> str:
 
 
 def build_content_soup(title: str, tags: list[str], description: str) -> str:
-    """Build weighted text representation for TF-IDF vectorization."""
+    """Tạo chuỗi văn bản tổng hợp (weighted content soup) để đưa vào bộ vector hóa TF-IDF."""
     parts: list[str] = []
     clean_title = _clean_text(title)
     if clean_title:
+        # Lặp lại tên game 2 lần để tăng trọng số (độ ưu tiên) cho tiêu đề khi so khớp TF-IDF
         parts.extend([clean_title, clean_title])
 
     if tags:
@@ -54,15 +55,18 @@ def build_content_soup(title: str, tags: list[str], description: str) -> str:
             if not t_str:
                 continue
             tag_tokens.append(t_str)
+            # Chuẩn hóa tag có dấu cách/ký tự đặc biệt (vd: "Open World" -> "open_world") để tránh tách rời nghĩa
             norm_tok = _normalize_tag_token(t_str)
             if norm_tok and norm_tok != t_str.lower():
                 tag_tokens.append(norm_tok)
         if tag_tokens:
             joined_tags = " ".join(tag_tokens)
+            # Lặp lại danh sách tag 3 lần vì thể loại (tags) là tín hiệu quan trọng nhất của game
             parts.extend([joined_tags, joined_tags, joined_tags])
 
     clean_desc = _clean_text(description)
     if clean_desc:
+        # Mô tả chi tiết chỉ đưa vào 1 lần để bổ sung ngữ cảnh phụ
         parts.append(clean_desc)
 
     return " ".join(parts).strip() or "steam game"
@@ -105,7 +109,8 @@ def build_catalog_dataframe(
     df["rec_hours_sum"] = df["rec_hours_sum"].fillna(0.0).astype("float64")
     df["rec_helpful_sum"] = df["rec_helpful_sum"].fillna(0).astype("int64")
 
-    # Anti-leakage adjustment for offline evaluation (remove holdout positive reviews)
+    # Chống rò rỉ dữ liệu (Anti-leakage) khi đánh giá offline:
+    # Trừ đi số lượt đánh giá tích cực nằm trong tập holdout để mô hình không "nhìn thấy" dữ liệu kiểm thử
     if exclude_holdout_counts:
         holdout_series = df["app_id"].map(exclude_holdout_counts).fillna(0).astype("int64")
         df["rec_count"] = np.maximum(0, df["rec_count"] - holdout_series)
@@ -194,7 +199,8 @@ def build_catalog_dataframe(
             if new_rows:
                 df = pd.concat([df, pd.DataFrame(new_rows)], ignore_index=True)
 
-    # Rule 7: Unreviewed games in recommendations.csv MUST NOT be treated as negative
+    # Quy tắc 7: Game chưa có review trong recommendations.csv KHÔNG ĐƯỢC coi là đánh giá tiêu cực (0 điểm)
+    # Tính tỷ lệ tích cực trung bình toàn cục (global_c) làm điểm neo cho làm mịn Bayesian
     total_rec = int(df["rec_count"].sum())
     total_pos = int(df["rec_positive"].sum())
     global_c = (total_pos / total_rec) if total_rec > 0 else config.FALLBACK_POSITIVE_RATE
@@ -209,6 +215,8 @@ def build_catalog_dataframe(
     pos_ratio_frac = np.clip(df["positive_ratio"].to_numpy(dtype=np.float64) / 100.0, 0.0, 1.0)
 
     has_rec = rec_cnt > 0
+    # Công thức làm mịn Bayesian: (số_tích_cực + k * trung_bình_chung) / (tổng_review + k)
+    # Nếu game không có trong recommendations.csv thì fallback sang cột user_reviews & positive_ratio của games.csv
     bayesian_rate = np.where(
         has_rec,
         (rec_pos + prior_k * global_c) / (rec_cnt + prior_k),
@@ -219,11 +227,13 @@ def build_catalog_dataframe(
         ),
     )
 
+    # Chuẩn hóa số lượng review theo thang logarit [0, 1] để giảm chênh lệch quá lớn giữa game bom tấn và game indie
     effective_reviews = np.maximum(rec_cnt, usr_rev)
     log_reviews = np.log1p(effective_reviews)
     max_log_reviews = float(log_reviews.max()) if len(log_reviews) else 1.0
     norm_reviews = log_reviews / (max_log_reviews if max_log_reviews > 0 else 1.0)
 
+    # Điểm độ phổ biến tổng hợp: 55% độ lớn cộng đồng (log review) + 45% chất lượng đánh giá (Bayesian rate)
     popularity_score = (0.55 * norm_reviews + 0.45 * bayesian_rate).astype(np.float32)
 
     df["has_rec_reviews"] = has_rec

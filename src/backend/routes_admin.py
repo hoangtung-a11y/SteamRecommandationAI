@@ -112,6 +112,7 @@ def admin_preprocess() -> Any:
 
 @admin_bp.post("/api/admin/train")
 def admin_train() -> Any:
+    """API huấn luyện lại mô hình AI từ giao diện Admin với các siêu tham số tùy chỉnh."""
     mm = current_app.extensions["model_manager"]
     payload = request.get_json(silent=True) or {}
     try:
@@ -123,6 +124,7 @@ def admin_train() -> Any:
     except (TypeError, ValueError):
         return jsonify({"error": "Tham số huấn luyện không hợp lệ."}), 400
 
+    # Ràng buộc ngưỡng an toàn cho siêu tham số TF-IDF trước khi train
     max_features = max(1000, min(60000, max_features))
     min_df = max(1, min(20, min_df))
     ngram_max = 1 if ngram_max <= 1 else 2

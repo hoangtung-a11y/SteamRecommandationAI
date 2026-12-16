@@ -102,16 +102,17 @@ class SteamRecommender:
         model_version: str = "unversioned",
         created_at: str = "",
     ) -> "SteamRecommender":
-        """Fit TF-IDF vectorizer on catalog_df['content_soup']."""
+        """Huấn luyện bộ vector hóa TF-IDF trên cột content_soup của toàn bộ danh mục game."""
         vectorizer = TfidfVectorizer(
             max_features=int(max_features),
             ngram_range=(1, int(ngram_max)),
             min_df=int(min_df),
             max_df=config.TFIDF_MAX_DF,
             stop_words="english",
-            sublinear_tf=True,
-            dtype=np.float32,
+            sublinear_tf=True,  # Dùng thang log(1 + tf) để tránh một từ lặp lại quá nhiều làm méo vector
+            dtype=np.float32,   # Dùng float32 giúp tiết kiệm 50% RAM so với float64
         )
+        # Biến đổi toàn bộ mô tả/tag game thành ma trận thưa (sparse CSR matrix) chuẩn hóa L2
         tfidf_matrix = vectorizer.fit_transform(catalog_df["content_soup"].tolist()).tocsr()
         return cls(
             vectorizer=vectorizer,
@@ -143,10 +144,11 @@ class SteamRecommender:
         return best_idx
 
     def _rank_top_k(self, candidate_indices: np.ndarray, cand_scores: np.ndarray, k: int) -> np.ndarray:
-        """Deterministically rank top-k candidates breaking ties by popularity_score then app_id."""
+        """Xếp hạng Top-K ứng viên ổn định (deterministic): ưu tiên điểm cao -> độ phổ biến -> app_id nhỏ."""
         if k <= 0 or len(candidate_indices) == 0:
             return np.array([], dtype=np.int64)
         k = min(k, len(candidate_indices))
+        # np.lexsort sắp xếp tăng dần theo khóa cuối cùng trước, nên đảo dấu (-) để sắp xếp giảm dần theo điểm
         order = np.lexsort((
             self.app_ids[candidate_indices],
             -self.popularity_scores[candidate_indices],
@@ -266,7 +268,7 @@ class SteamRecommender:
         if mode_used not in {"content", "popularity", "hybrid"}:
             mode_used = self.default_mode
 
-        # Compute similarity vector
+        # Tính vector độ tương đồng Cosine (vì ma trận TF-IDF đã chuẩn hóa L2 nên tích vô hướng = Cosine Similarity)
         anchor_title: str | None = None
         anchor_idx: int | None = None
         if parsed["similar_to_hint"]:
@@ -277,6 +279,7 @@ class SteamRecommender:
         if parsed["tfidf_query"]:
             q_vec = self.vectorizer.transform([parsed["tfidf_query"]])
             if anchor_idx is not None:
+                # Nếu người dùng hỏi "giống game X" kèm mô tả thêm: trộn 65% giống game X + 35% khớp từ khóa
                 anchor_vec = self.tfidf_matrix[anchor_idx]
                 sim_scores = (0.65 * (self.tfidf_matrix @ anchor_vec.T) + 0.35 * (self.tfidf_matrix @ q_vec.T)).toarray().ravel()
             else:
@@ -288,7 +291,7 @@ class SteamRecommender:
 
         sim_scores = np.clip(sim_scores.astype(np.float32), 0.0, 1.0)
 
-        # Build candidate mask
+        # Tạo mặt nạ lọc cứng (Hard filters): loại game gốc, game bị loại trừ, lọc theo giá & hệ điều hành
         mask = np.ones(len(self.catalog_df), dtype=bool)
         if anchor_idx is not None:
             mask[anchor_idx] = False
@@ -322,22 +325,24 @@ class SteamRecommender:
         else:
             genre_ratio = np.zeros(len(self.catalog_df), dtype=np.float32)
 
-        # Relevance gating: in content/hybrid modes, restrict to sim > 0 when positive matches exist
+        # Cổng lọc liên quan (Relevance gating): ở chế độ content/hybrid, chỉ giữ các game có độ tương đồng > 0
+        # để tránh các game bom tấn không liên quan (sim=0) lọt vào top chỉ vì có popularity_score cao
         if mode_used in {"content", "hybrid"} and np.any(mask):
             pos_sim_mask = mask & (sim_scores > 0.0)
             if np.any(pos_sim_mask):
                 mask = pos_sim_mask
 
-        # Final scoring
+        # Tính điểm xếp hạng cuối cùng theo từng thuật toán
         if mode_used == "popularity":
             final_scores = self.popularity_scores.copy()
         elif mode_used == "content":
+            # Cộng thêm tối đa 0.08 điểm thưởng nếu khớp đúng các thể loại người dùng chọn
             final_scores = np.clip(sim_scores + 0.08 * genre_ratio, 0.0, 1.0)
         else:
             alpha = self.hybrid_alpha
             max_sim = float(sim_scores[mask].max()) if np.any(mask) else 1.0
             norm_sim = sim_scores / max_sim if max_sim > 0 else sim_scores
-            # Relevance-gated hybrid so unrelated sim=0 popular hits never outrank matches
+            # Nhân với norm_sim ở ngoài để game có sim=0 luôn nhận điểm 0 (tránh game phổ biến nhưng lạc đề vượt lên)
             final_scores = np.clip(
                 norm_sim * (alpha + (1.0 - alpha) * self.popularity_scores) + 0.05 * genre_ratio,
                 0.0,
@@ -451,10 +456,11 @@ class SteamRecommender:
         top_k: int = 20,
         alpha: float = 1.0,
     ) -> list[int]:
-        """Fast batch ranking for offline evaluation: returns top_k app_ids."""
+        """Xếp hạng nhanh theo hồ sơ sở thích người dùng (dùng trong đánh giá offline): trả về top_k app_id."""
         if top_k <= 0:
             return []
         valid_indices = [self.app_id_to_idx[aid] for aid in seed_app_ids if aid in self.app_id_to_idx]
+        # Loại bỏ các game đã chơi trong tập seed_items khỏi danh sách ứng viên gợi ý
         cand_mask = np.ones(len(self.catalog_df), dtype=bool)
         if valid_indices:
             cand_mask[valid_indices] = False
@@ -465,18 +471,20 @@ class SteamRecommender:
         if alpha <= 0.0 or not valid_indices:
             scores = self.popularity_scores.copy()
         else:
+            # Tính vector trung bình (centroid) đại diện cho gu chơi game từ các seed_items rồi chuẩn hóa L2
             profile_vec = np.asarray(self.tfidf_matrix[valid_indices].mean(axis=0)).ravel().astype(np.float32)
             norm = float(np.linalg.norm(profile_vec))
             if norm > 0:
                 profile_vec /= norm
             sim_scores = np.clip((self.tfidf_matrix @ profile_vec).astype(np.float32), 0.0, 1.0)
-            # Mask seed items BEFORE computing max_sim to avoid centroid inflation
+            # Che điểm các game seed TRƯỚC khi tìm max_sim để tránh game seed làm sai lệch phép chuẩn hóa
             sim_scores[valid_indices] = -1.0
             if alpha >= 1.0:
                 scores = sim_scores
             else:
                 max_sim = float(sim_scores[candidate_indices].max())
                 norm_sim = np.where(sim_scores > 0.0, sim_scores / max_sim, 0.0) if max_sim > 0 else np.zeros_like(sim_scores)
+                # Công thức trộn tuyến tính giữa điểm nội dung chuẩn hóa và điểm độ phổ biến
                 scores = alpha * norm_sim + (1.0 - alpha) * self.popularity_scores
 
         k = min(int(top_k), len(candidate_indices))

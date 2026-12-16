@@ -29,7 +29,9 @@ def run_training_pipeline(
     version_dir = config.VERSIONS_DIR / version_id
     version_dir.mkdir(parents=True, exist_ok=True)
 
+    # Bước 1: Tạo catalog hoàn chỉnh (bao gồm cả admin overrides) và lưu snapshot games_merged.csv
     catalog_df = build_catalog_dataframe(exclude_holdout_counts=None, save_snapshot=True)
+    # Bước 2: Huấn luyện bộ vector TF-IDF trên toàn bộ danh mục game
     recommender = SteamRecommender.fit(
         catalog_df=catalog_df,
         max_features=max_features,
@@ -39,6 +41,7 @@ def run_training_pipeline(
         created_at=created_at,
     )
 
+    # Bước 3: Chạy đánh giá ngoại tuyến (nếu bật) để tìm best_alpha và chế độ mặc định tối ưu
     eval_report: dict[str, Any] | None = None
     if run_eval and config.EVAL_DATASET_PATH.exists():
         eval_report = run_offline_evaluation(
@@ -52,6 +55,7 @@ def run_training_pipeline(
         recommender.default_mode = "content"
         recommender.hybrid_alpha = 1.0
 
+    # Bước 4: Đóng gói mô hình thành file .joblib và cập nhật active_version.json
     model_path = version_dir / "model_bundle.joblib"
     recommender.save(model_path)
 
