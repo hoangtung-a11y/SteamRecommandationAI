@@ -11,16 +11,20 @@ from src.backend.services import DataManager, ModelManager
 
 
 def create_app() -> Flask:
+    """Khởi tạo ứng dụng Flask, nạp các dịch vụ quản lý mô hình/dữ liệu và đăng ký routes."""
     app = Flask(
         __name__,
         template_folder=str(config.BASE_DIR / "templates"),
         static_folder=str(config.BASE_DIR / "static"),
     )
+    # Giữ nguyên ký tự tiếng Việt UTF-8 trong JSON trả về thay vì mã hóa \uXXXX
     app.config["JSON_AS_ASCII"] = False
 
+    # Gắn ModelManager và DataManager vào app.extensions để mọi route dùng chung (singleton)
     app.extensions["model_manager"] = ModelManager()
     app.extensions["data_manager"] = DataManager()
 
+    # Đăng ký nhóm API cho người dùng (Chatbot) và Admin (Quản trị)
     app.register_blueprint(user_bp)
     app.register_blueprint(admin_bp)
 

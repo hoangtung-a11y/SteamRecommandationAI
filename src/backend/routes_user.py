@@ -33,6 +33,7 @@ def genres() -> Any:
 
 @user_bp.post("/api/chat")
 def chat() -> Any:
+    """API chính cho Chatbot: nhận câu hỏi + bộ lọc, gọi SteamRecommender và trả về danh sách game gợi ý."""
     t0 = time.perf_counter()
     payload = request.get_json(silent=True) or {}
     message = str(payload.get("message") or "").strip()
@@ -44,6 +45,7 @@ def chat() -> Any:
     if not message and not genres_list:
         return jsonify({"error": "Vui lòng nhập mô tả game hoặc chọn ít nhất một thể loại."}), 400
 
+    # Giới hạn top_k trong khoảng [1, 20] và kiểm tra chế độ thuật toán hợp lệ
     top_k = int(payload.get("top_k") or 8)
     top_k = max(1, min(20, top_k))
     mode = str(payload.get("mode") or "auto").strip().lower()
@@ -75,6 +77,7 @@ def chat() -> Any:
     else:
         min_positive_ratio = None
 
+    # Lấy bộ gợi ý đang hoạt động từ ModelManager và chạy truy vấn
     mm = current_app.extensions["model_manager"]
     rec = mm.get_recommender()
     result = rec.recommend_by_query(

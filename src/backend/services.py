@@ -20,9 +20,10 @@ from src.ai.trainer import run_training_pipeline
 
 
 class ModelManager:
-    """Manages active SteamRecommender version, reloading, retraining, and evaluation."""
+    """Quản lý phiên bản SteamRecommender đang chạy, hỗ trợ nạp lại, huấn luyện lại và đánh giá an toàn đa luồng."""
 
     def __init__(self) -> None:
+        # Dùng RLock để đảm bảo an toàn khi nhiều request đồng thời truy cập hoặc retrain mô hình
         self._lock = threading.RLock()
         self._recommender: SteamRecommender | None = None
         self._active_version: str | None = None
@@ -30,6 +31,7 @@ class ModelManager:
         self.load_active_model()
 
     def load_active_model(self) -> None:
+        """Đọc active_version.json và nạp file model_bundle.joblib tương ứng vào RAM."""
         with self._lock:
             if not config.ACTIVE_VERSION_PATH.exists():
                 self._recommender = None
@@ -129,6 +131,7 @@ class ModelManager:
         run_eval: bool = True,
         note: str = "",
     ) -> dict[str, Any]:
+        """Huấn luyện phiên bản mô hình mới, đánh giá (nếu bật) rồi tự động nạp lên RAM."""
         with self._lock:
             result = run_training_pipeline(
                 max_features=max_features,

@@ -88,9 +88,11 @@ def analyze_games_and_metadata() -> tuple[dict[str, Any], set[int]]:
 
 
 def analyze_users_and_sample() -> tuple[dict[str, Any], set[int]]:
-    """Analyze users.csv and sample 1,000 eligible users for evaluation split."""
+    """Phân tích users.csv và lấy mẫu 1.000 user đủ điều kiện để chia tập đánh giá."""
     users = pd.read_csv(config.USERS_CSV_PATH)
+    # Chỉ chọn user có từ 8 đến 60 lượt review để đảm bảo đủ lịch sử chia seed/holdout nhưng không quá nhiễu
     eligible = users[(users["reviews"] >= 8) & (users["reviews"] <= 60)]
+    # Lấy mẫu ngẫu nhiên tối đa 1.000 user với seed cố định (EVAL_SEED) để kết quả tái lập được
     sampled = eligible.sample(n=min(1000, len(eligible)), random_state=config.EVAL_SEED)
     sampled_user_ids = set(sampled["user_id"].astype(int).tolist())
 
@@ -140,6 +142,7 @@ def process_recommendations_single_pass(
         "review_id": "int64",
     }
 
+    # Đọc file recommendations.csv rất lớn theo từng lô (chunk) 1 triệu dòng để tránh tràn RAM
     for chunk in pd.read_csv(
         config.RECOMMENDATIONS_CSV_PATH,
         usecols=usecols,
@@ -161,7 +164,7 @@ def process_recommendations_single_pass(
         hours_max = max(hours_max, float(chunk["hours"].max()))
         hours_sum += float(chunk["hours"].sum())
 
-        # Aggregate per app_id
+        # Gom nhóm theo app_id để cộng dồn tổng lượt review, lượt tích cực, giờ chơi và lượt hữu ích
         grp = chunk.groupby("app_id", sort=False).agg(
             rec_count=("is_recommended", "count"),
             rec_positive=("is_recommended", "sum"),
@@ -175,7 +178,7 @@ def process_recommendations_single_pass(
             app_hours[iaid] = app_hours.get(iaid, 0.0) + float(row["rec_hours_sum"])
             app_helpful[iaid] = app_helpful.get(iaid, 0) + int(row["rec_helpful_sum"])
 
-        # Collect positive reviews for sampled eval users
+        # Thu thập lịch sử các game được đánh giá tích cực của những user nằm trong tập mẫu đánh giá
         sub = chunk[
             chunk["user_id"].isin(sampled_user_ids)
             & chunk["is_recommended"]
@@ -200,25 +203,28 @@ def process_recommendations_single_pass(
         }
     ).sort_values("app_id").reset_index(drop=True)
 
-    # Build chronological val/test split (250 val, 250 test)
+    # Chia tập Validation / Test theo thứ tự thời gian cho từng user (250 val, 250 test)
     eval_records: list[dict[str, Any]] = []
     for uid in sorted(user_histories.keys()):
+        # Sắp xếp lịch sử review của user theo ngày (date) và review_id tăng dần
         events = sorted(user_histories[uid], key=lambda x: (x[0], x[1]))
-        # Deduplicate app_id preserving chronological order
+        # Loại bỏ game trùng lặp nhưng vẫn giữ nguyên thứ tự thời gian đã chơi
         seen: set[int] = set()
         unique_apps: list[int] = []
         for _, _, aid in events:
             if aid not in seen:
                 seen.add(aid)
                 unique_apps.append(aid)
+        # Bỏ qua user có ít hơn 6 game tích cực vì không đủ dữ liệu để chia
         if len(unique_apps) < 6:
             continue
 
+        # Lấy 70% game đầu làm lịch sử đầu vào (seed_items), tối thiểu 3 game và chừa ít nhất 2 game làm nhãn kiểm tra
         split_idx = max(3, int(math.floor(len(unique_apps) * 0.7)))
         if len(unique_apps) - split_idx < 2:
             split_idx = len(unique_apps) - 2
         seed_items = unique_apps[:split_idx]
-        holdout_items = unique_apps[split_idx:]
+        holdout_items = unique_apps[split_idx:]  # 30% game sau dùng làm đáp án đối chiếu (holdout_items)
         eval_records.append(
             {
                 "user_id": uid,
@@ -229,6 +235,7 @@ def process_recommendations_single_pass(
         if len(eval_records) >= 500:
             break
 
+    # Tách 250 user đầu cho tập Validation (chọn tham số alpha) và 250 user sau cho tập Test độc lập
     val_users = eval_records[:250]
     test_users = eval_records[250:500]
     eval_dataset = {
